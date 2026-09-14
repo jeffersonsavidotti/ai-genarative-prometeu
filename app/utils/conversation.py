@@ -57,7 +57,16 @@ def start_new_conversation():
     """
     st.session_state.current_conversation = {
         "title": f"Conversa iniciada em {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-        "messages": [{"role": "assistant", "content": "Como posso te ajudar hoje?"}],
+        "messages": [
+            {
+                "role": "assistant",
+                "content": (
+                    "Olá. Sou o Alpha-C, assistente do Prometeu-AI. "
+                    "Posso ajudar com perguntas sobre a base de conhecimento "
+                    "da sua organização — com respostas fundamentadas nos documentos."
+                ),
+            }
+        ],
     }
 
 

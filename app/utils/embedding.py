@@ -33,16 +33,17 @@ def create_embeddings(all_text_segments, client=None):
         client: ignorado (compatibilidade com código antigo).
 
     Returns:
-        Tupla (vectorizer, embeddings):
-        - vectorizer: TfidfVectorizer já ajustado (fit)
-        - embeddings: matriz esparsa documento × termo
+        Tupla (vectorizer, embeddings) ou (None, None) se não houver
+        segmentos — assim a app sobe mesmo sem PDFs na base.
 
     Raises:
-        ValueError: se a lista de segmentos estiver vazia.
+        Nenhum erro por lista vazia (estado vazio é tratado na UI).
     """
     if not all_text_segments:
-        logging.error("Não há segmentos de texto válidos para criar embeddings.")
-        raise ValueError("Não há segmentos de texto válidos para criar embeddings.")
+        logging.warning(
+            "Nenhum segmento de texto disponível — índice TF-IDF não criado."
+        )
+        return None, None
 
     vectorizer = TfidfVectorizer()
     # fit_transform: aprende o vocabulário E transforma os documentos
@@ -71,7 +72,15 @@ def search_with_embeddings(prompt, vectorizer, embeddings, all_text_segments):
 
     Returns:
         Tupla (índice_do_melhor_chunk, texto_do_chunk).
+
+    Raises:
+        ValueError: se o índice ainda não foi criado (base vazia).
     """
+    if vectorizer is None or embeddings is None or not all_text_segments:
+        raise ValueError(
+            "A base de conhecimento está vazia. Adicione documentos PDF para continuar."
+        )
+
     # Transforma a pergunta no mesmo espaço vetorial dos documentos
     query_vec = vectorizer.transform([prompt])
     similarities = cosine_similarity(query_vec, embeddings).flatten()

@@ -1,12 +1,14 @@
 ---
 
-# IA Generativa PI - Prometeu
+# Prometeu-AI
+
+**A IA de RAG organizacional em que você pode confiar.**
 
 Aplicação de chat com **RAG** (Retrieval-Augmented Generation) em Streamlit.
-O aluno faz perguntas em linguagem natural; a app busca trechos relevantes em
-PDFs e gera a resposta com um LLM.
+Consulta a base de documentos da empresa e gera respostas fundamentadas no
+contexto recuperado — com transparência sobre o que está nos arquivos.
 
-Persona do assistente: **Alpha-C**.
+Assistente: **Alpha-C**.
 
 ## Arquitetura (visão de aula)
 
@@ -31,7 +33,8 @@ não embeddings neurais. O nome permanece por legado do projeto.
 - Busca por similaridade (TF-IDF + cosseno)
 - Seletor na sidebar: **Gemini (nuvem)** ou **Llama local (Ollama)**
 - Histórico de conversas em `conversation_history/conversations.json`
-- Persona Alpha-C com respostas no contexto da Programmers Beyond IT
+- Persona Alpha-C com respostas no contexto do Prometeu-AI
+- Identidade visual em `app/static/images/` (logo, avatar e ícone)
 
 ## Pré-requisitos
 
