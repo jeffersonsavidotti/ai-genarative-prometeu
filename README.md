@@ -47,17 +47,39 @@ não embeddings neurais. O nome permanece por legado do projeto.
 1. Clone o repositório e entre na pasta:
 
    ```bash
-   git clone <URL do repositório>
+   git clone https://github.com/jeffersonsavidotti/ai-genarative-prometeu.git
    cd ai-genarative-prometeu
    ```
 
-2. Instale as dependências:
+2. Crie e ative o ambiente virtual (`venv`):
+
+   **Windows (PowerShell):**
+
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
+
+   **Linux / macOS:**
+
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+
+3. Instale as dependências (com o `venv` ativo):
 
    ```bash
    pip install -r requirements.txt
    ```
 
-3. Configure o arquivo `.env` na raiz (exemplo):
+4. Configure o arquivo `.env` na raiz:
+
+   ```bash
+   copy .env.example .env
+   ```
+
+   Edite o `.env` e preencha os valores (exemplo):
 
    ```env
    GOOGLE_API_KEY=sua_chave_aqui
@@ -65,13 +87,13 @@ não embeddings neurais. O nome permanece por legado do projeto.
    OLLAMA_MODEL=qwen3:1.7b
    ```
 
-4. Execute a partir da **raiz do repositório** (o loader de PDFs usa `app/Data`):
+5. Execute a partir da **raiz do repositório** (o loader de PDFs usa `app/Data`):
 
    ```bash
    streamlit run app/main.py
    ```
 
-5. Abra o navegador em `http://localhost:8501`.
+6. Abra o navegador em `http://localhost:8501`.
 
 ## Usando Llama local (Ollama)
 
