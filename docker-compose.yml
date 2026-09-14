@@ -1,11 +1,20 @@
+# Compose didático: sobe só a app Streamlit.
+# Ollama (Llama local) continua instalado no host — não entra neste compose
+# para manter a imagem leve e o setup da aula simples.
 services:
   app:
-    build: .  
+    build: .
     ports:
+      # Host:Container — acesse http://localhost:8501
       - "8501:8501"
     volumes:
-      - ./app:/app  
+      # Espelha o código local dentro do container (hot-reload em desenvolvimento)
+      - ./app:/app
     environment:
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
       - GOOGLE_PROJECT_ID=${GOOGLE_PROJECT_ID}
       - DEPLOYMENT_NAME=${DEPLOYMENT_NAME}
+      # Para Llama local a partir do container (Windows/Mac):
+      # - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3:1.7b}

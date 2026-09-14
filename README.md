@@ -2,35 +2,121 @@
 
 # IA Generativa PI - Prometeu
 
-IA Generativa PI é uma aplicação que facilita a busca de informações em grandes volumes de documentos PDF, permitindo ao usuário fazer perguntas em linguagem natural e obter respostas rápidas e precisas. Este projeto usa embeddings e técnicas de similaridade para localizar trechos relevantes e apresentar respostas diretas.
+Aplicação de chat com **RAG** (Retrieval-Augmented Generation) em Streamlit.
+O aluno faz perguntas em linguagem natural; a app busca trechos relevantes em
+PDFs e gera a resposta com um LLM.
+
+Persona do assistente: **Alpha-C**.
+
+## Arquitetura (visão de aula)
+
+```
+PDFs (app/Data)
+    → pdf_processing.py   (extração + chunking com PyMuPDF)
+    → embedding.py        (índice TF-IDF + similaridade de cosseno)
+Pergunta do usuário
+    → recupera o melhor chunk
+    → api_config.gerar_resposta()
+         ├─ Gemini (nuvem)          → Google Generative AI
+         └─ Llama local (Ollama)    → http://localhost:11434
+    → resposta no chat + histórico JSON
+```
+
+**Observação didática:** o módulo `embedding.py` usa **TF-IDF** (lexical),
+não embeddings neurais. O nome permanece por legado do projeto.
 
 ## Funcionalidades
 
-- **Carregamento de PDFs**: Adicione documentos em PDF que a IA processará para análise.
-- **Pesquisa Inteligente**: Utilize perguntas em linguagem natural para encontrar informações nos documentos.
-- **Histórico de Conversas**: Acompanhe perguntas e respostas anteriores.
-- **Personalização**: Solução adaptável às necessidades da sua empresa.
+- Carregamento de PDFs da pasta `app/Data` e upload pela sidebar
+- Busca por similaridade (TF-IDF + cosseno)
+- Seletor na sidebar: **Gemini (nuvem)** ou **Llama local (Ollama)**
+- Histórico de conversas em `conversation_history/conversations.json`
+- Persona Alpha-C com respostas no contexto da Programmers Beyond IT
 
-## Como Usar
+## Pré-requisitos
 
-1. **Upload de PDFs**: Carregue os documentos que deseja analisar.
-2. **Faça Perguntas**: Questione a IA em linguagem natural.
-3. **Receba Respostas**: As informações relevantes serão apresentadas rapidamente.
+- Python 3.9+
+- (Opcional) Conta Google AI Studio e `GOOGLE_API_KEY` para Gemini
+- (Opcional) [Ollama](https://ollama.com) instalado para Llama local
 
-## Instalação e Execução
+## Instalação e execução (local)
 
-1. Clone este repositório:
+1. Clone o repositório e entre na pasta:
+
    ```bash
    git clone <URL do repositório>
+   cd ai-genarative-prometeu
    ```
-2. Instale as dependências necessárias:
+
+2. Instale as dependências:
+
    ```bash
    pip install -r requirements.txt
    ```
-3. Execute o servidor:
-   ```bash
-   streamlit run app.py
+
+3. Configure o arquivo `.env` na raiz (exemplo):
+
+   ```env
+   GOOGLE_API_KEY=sua_chave_aqui
+   OLLAMA_BASE_URL=http://localhost:11434
+   OLLAMA_MODEL=qwen3:1.7b
    ```
 
----
+4. Execute a partir da **raiz do repositório** (o loader de PDFs usa `app/Data`):
 
+   ```bash
+   streamlit run app/main.py
+   ```
+
+5. Abra o navegador em `http://localhost:8501`.
+
+## Usando Llama local (Ollama)
+
+1. Instale o Ollama: https://ollama.com
+2. Baixe um modelo leve para notebook:
+
+   ```bash
+   ollama pull qwen3:1.7b
+   ```
+
+3. Garanta que o serviço está ativo (`ollama serve` se necessário).
+4. Na sidebar da app, escolha **Llama local (Ollama)**.
+5. Confirme a URL (`http://localhost:11434`) e o modelo (`qwen3:1.7b`).
+
+Se o Ollama estiver offline, a UI mostra um aviso claro em vez de stacktrace.
+
+## Docker
+
+```bash
+docker compose up --build
+```
+
+- Streamlit: `http://localhost:8501`
+- Ollama **não** sobe no compose (fica no host).
+- Dentro do container (Windows/Mac), use:
+
+  ```env
+  OLLAMA_BASE_URL=http://host.docker.internal:11434
+  ```
+
+  (já é o default do `docker-compose.yml`)
+
+## Estrutura principal
+
+| Arquivo | Papel na aula |
+|---------|----------------|
+| `app/main.py` | UI Streamlit, orquestração RAG + seletor de LLM |
+| `app/utils/api_config.py` | Abstração Gemini / Ollama (`gerar_resposta`) |
+| `app/utils/pdf_processing.py` | Extração de texto e chunking |
+| `app/utils/embedding.py` | Índice TF-IDF e busca por similaridade |
+| `app/utils/conversation.py` | Persistência do histórico em JSON |
+| `app/Data/` | PDFs da base de conhecimento |
+
+## Como usar
+
+1. (Opcional) Faça upload de PDFs na aba **Upload**
+2. Escolha o provedor na sidebar (Gemini ou Llama local)
+3. Pergunte em linguagem natural no chat
+4. Acompanhe o histórico na aba **Histórico de Conversas**
+
+---

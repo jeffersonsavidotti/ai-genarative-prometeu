@@ -1,17 +1,19 @@
-# Imagem base com Python e Streamlit
+# Imagem base oficial do Python (slim = menor, sem pacotes extras do sistema)
 FROM python:3.9-slim-buster
 
 # Diretório de trabalho dentro do container
 WORKDIR /app
 
-# Copiar os arquivos de dependência
+# Copia primeiro o requirements para aproveitar cache de camadas do Docker
 COPY requirements.txt requirements.txt
 
-# Instalar as dependências
+# Instala dependências Python sem guardar cache do pip (imagem menor)
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copiar o código fonte para o container (agora da pasta app)
+# Copia o código da pasta app/ para /app no container
 COPY app/ .
 
-# Comando para iniciar a aplicação Streamlit (agora dentro da pasta app)
-CMD ["streamlit", "run", "main.py"] 
+# Sobe a aplicação Streamlit (porta padrão 8501)
+# Observação de aula: Ollama fica no HOST. Se usar Llama local de dentro
+# do container, aponte OLLAMA_BASE_URL para http://host.docker.internal:11434
+CMD ["streamlit", "run", "main.py"]
