@@ -6,6 +6,7 @@ __pycache__/
 venv/
 env/
 .env
+.env2
 
 # Arquivos de configuração do Streamlit (se houver)
 .streamlit/
